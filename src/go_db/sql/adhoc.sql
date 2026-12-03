@@ -49,7 +49,7 @@ GROUP BY
 CREATE INDEX gaf_association_flat_meth ON
   gaf_association_flat(db_object_id, ontology_class_ref, evidence_type, supporting_references);
 
---- find unique contributions fromm a pub or GO_REF
+--- find unique contributions from a pub or GO_REF
 CREATE OR REPLACE VIEW gaf_unique_reference_contrib AS
 SELECT
     a.*
@@ -86,7 +86,7 @@ CREATE OR REPLACE VIEW gaf_unique_reference_contrib_summary AS
     FROM gaf_unique_reference_contrib
     GROUP BY evidence_type,supporting_references;
 
---- find unique contributions fromm a pub or GO_REF
+--- find unique contributions from a pub or GO_REF
 CREATE OR REPLACE VIEW pairwise_gaf_unique_reference_contrib AS
 SELECT
     evidence_type,

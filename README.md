@@ -27,6 +27,7 @@ It does not register a Claude plugin, hooks, MCP servers, or plugin commands.
 ## Usage
 
 Currently you must have the repo checked out and be in the root directory.
+go-db requires Python 3.11 or later and is tested on Python 3.11 through 3.14.
 
 ```
 uv sync

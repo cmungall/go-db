@@ -1,4 +1,4 @@
-from typing import List
+"""Tests for loading GO annotation data into DuckDB."""
 
 import pytest
 
@@ -10,11 +10,13 @@ TEST_ONTOLOGY_DB = str(INPUT_DIR / "go-nucleus.db")
 
 
 @pytest.fixture
-def sources() -> List[str]:
+def sources() -> list[str]:
+    """GAF files used as load sources."""
     return [str(INPUT_DIR / "test-uniprot-cytosol.gaf")]
 
 
 def test_load_ddl():
+    """Test that the DDL loads into an in-memory database."""
     config = LoaderConfiguration(db=":memory:", go_db_path=TEST_ONTOLOGY_DB)
     bulk_load_go_db(config)
     load_ddl(config)
@@ -22,6 +24,7 @@ def test_load_ddl():
 
 
 def test_load_gaf(sources):
+    """Test that a GAF file loads after the DDL."""
     config = LoaderConfiguration(db=":memory:", sources=sources, go_db_path=TEST_ONTOLOGY_DB)
     bulk_load_go_db(config)
     load_ddl(config)
@@ -31,6 +34,7 @@ def test_load_gaf(sources):
 
 
 def test_load_derived_tables(sources):
+    """Test that derived tables build from loaded GAF data."""
     config = LoaderConfiguration(db=":memory:", sources=sources, go_db_path=TEST_ONTOLOGY_DB)
     # Assuming load_gaf or similar setup is required before loading derived tables
     bulk_load_go_db(config)

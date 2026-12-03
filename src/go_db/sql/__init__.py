@@ -1,3 +1,5 @@
+"""Paths to the SQL DDL and view definitions shipped with go-db."""
+
 from pathlib import Path
 
 SQL_DIR = Path(__file__).parent
