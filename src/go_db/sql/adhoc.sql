@@ -1,6 +1,7 @@
--- pre-populate GO_REF table from 2 column CSV data/go_ref.csv
+-- pre-populate GO_REF table from the packaged go_refs.csv (id, title);
+-- load_ddl substitutes its path for {go_refs_csv}. Refresh with `make gorefs`.
 
-CREATE TABLE go_ref AS SELECT * FROM read_csv('data/go_refs.csv', header=true);
+CREATE TABLE go_ref AS SELECT * FROM read_csv('{go_refs_csv}', header=true, comment='#');
 CREATE INDEX go_ref_id_idx_i ON go_ref(id);
 
 CREATE OR REPLACE FUNCTION truncate_prefix(input_string) AS

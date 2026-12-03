@@ -8,7 +8,7 @@ from urllib.request import urlopen
 import duckdb
 from pydantic import BaseModel
 
-from go_db.sql import ADHOC_VIEWS_PATH, GAF_DDL_PATH, GO_RULES_PATH
+from go_db.sql import ADHOC_VIEWS_PATH, GAF_DDL_PATH, GO_REFS_CSV_PATH, GO_RULES_PATH
 
 logger = logging.getLogger(__name__)
 
@@ -118,7 +118,7 @@ def load_ddl(config: LoaderConfiguration) -> None:
     ddls_files = [GAF_DDL_PATH, GO_RULES_PATH, ADHOC_VIEWS_PATH]
     for ddl_file in ddls_files:
         with open(ddl_file) as f:
-            ddl = f.read()
+            ddl = f.read().replace("{go_refs_csv}", GO_REFS_CSV_PATH.as_posix())
         logger.debug(f"DDL: {ddl}")
         connection.sql(ddl)
 
