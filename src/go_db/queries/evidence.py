@@ -4,7 +4,7 @@ import logging
 from typing import Any, Dict, List, Optional
 
 import pandas as pd
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 
 logger = logging.getLogger(__name__)
 
@@ -39,10 +39,7 @@ class Annotation(BaseModel):
     assigned_by: Optional[str] = None
     annotation_extensions_list: Optional[List[str]] = None
 
-    class Config:
-        """Pydantic config."""
-
-        extra = "allow"
+    model_config = ConfigDict(extra="allow")
 
 
 class UniqueContributions(BaseModel):
@@ -62,10 +59,7 @@ class ContributionSummary(BaseModel):
     reference: Optional[str] = None
     contribution_count: int
 
-    class Config:
-        """Pydantic config."""
-
-        extra = "allow"
+    model_config = ConfigDict(extra="allow")
 
 
 class ContributionSummaryResult(BaseModel):
