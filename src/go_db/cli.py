@@ -1,10 +1,13 @@
 """Command line interface for go-db."""
 
 import logging
+from datetime import date
+from pathlib import Path
 from typing import Optional
 
 import click
 
+from go_db.gorefs import GOREFS_YAML_URL, fetch_gorefs_yaml, gorefs_to_csv
 from go_db.main import (
     LoaderConfiguration,
     bulk_load_sqlite_to_duckdb,
@@ -15,6 +18,7 @@ from go_db.main import (
     validate_db_iter,
 )
 from go_db.queries.evidence import EvidenceRedundancyAnalyzer
+from go_db.sql import GO_REFS_CSV_PATH
 
 __all__ = [
     "main",
@@ -152,6 +156,31 @@ def load(sources, validate, go_db_path, sqlite_db, swissprot_ids, swissprot_cach
         click.echo(f"Loaded {count} SwissProt IDs (pruned to entries in database)")
     if validate:
         validate_db(config)
+
+
+@main.command("refresh-gorefs")
+@click.option(
+    "--source",
+    default=GOREFS_YAML_URL,
+    show_default=True,
+    help="URL or local path of go-site gorefs.yaml.",
+)
+@click.option(
+    "--output",
+    "-o",
+    type=click.Path(dir_okay=False, path_type=Path),
+    default=GO_REFS_CSV_PATH,
+    show_default=True,
+    help="CSV file to write.",
+)
+def refresh_gorefs(source: str, output: Path):
+    """Regenerate the packaged GO_REF (id, title) table from go-site gorefs.yaml."""
+    if source.startswith(("https://", "http://")):
+        gorefs_yaml = fetch_gorefs_yaml(source)
+    else:
+        gorefs_yaml = Path(source).read_text()
+    output.write_text(gorefs_to_csv(gorefs_yaml, source, date.today()))
+    click.echo(f"Wrote {output}")
 
 
 @main.command()
