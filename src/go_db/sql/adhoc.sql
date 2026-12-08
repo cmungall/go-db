@@ -1,6 +1,7 @@
--- pre-populate GO_REF table from 2 column CSV data/go_ref.csv
+-- pre-populate GO_REF table from the packaged go_refs.csv (id, title);
+-- load_ddl substitutes its path for {go_refs_csv}. Refresh with `make gorefs`.
 
-CREATE TABLE go_ref AS SELECT * FROM read_csv('data/go_refs.csv', header=true);
+CREATE TABLE go_ref AS SELECT * FROM read_csv('{go_refs_csv}', header=true, comment='#');
 CREATE INDEX go_ref_id_idx_i ON go_ref(id);
 
 CREATE OR REPLACE FUNCTION truncate_prefix(input_string) AS
@@ -49,7 +50,7 @@ GROUP BY
 CREATE INDEX gaf_association_flat_meth ON
   gaf_association_flat(db_object_id, ontology_class_ref, evidence_type, supporting_references);
 
---- find unique contributions fromm a pub or GO_REF
+--- find unique contributions from a pub or GO_REF
 CREATE OR REPLACE VIEW gaf_unique_reference_contrib AS
 SELECT
     a.*
@@ -86,7 +87,7 @@ CREATE OR REPLACE VIEW gaf_unique_reference_contrib_summary AS
     FROM gaf_unique_reference_contrib
     GROUP BY evidence_type,supporting_references;
 
---- find unique contributions fromm a pub or GO_REF
+--- find unique contributions from a pub or GO_REF
 CREATE OR REPLACE VIEW pairwise_gaf_unique_reference_contrib AS
 SELECT
     evidence_type,

@@ -43,6 +43,10 @@ pytest:
 doctest:
 	$(RUN) python -m doctest --option ELLIPSIS --option NORMALIZE_WHITESPACE $(CODE)/*.py
 
+# Regenerate the packaged GO_REF table from go-site metadata/gorefs.yaml
+gorefs:
+	$(RUN) go-db refresh-gorefs
+
 %-doctest: %
 	$(RUN) python -m doctest --option ELLIPSIS --option NORMALIZE_WHITESPACE $<
 
@@ -286,4 +290,4 @@ treegrafter-pombase: $(TG_DIR)/ptn_edges.tsv
 	duckdb -readonly $(TG_DB) < $(TG_ANALYSIS)/viz/export_viz_data.sql
 	$(RUN) python $(TG_ANALYSIS)/build_page.py
 
-.PHONY: treegrafter-pombase
+.PHONY: treegrafter-pombase gorefs

@@ -8,7 +8,7 @@ from urllib.request import urlopen
 import duckdb
 from pydantic import BaseModel
 
-from go_db.sql import ADHOC_VIEWS_PATH, GAF_DDL_PATH, GO_RULES_PATH
+from go_db.sql import ADHOC_VIEWS_PATH, GAF_DDL_PATH, GO_REFS_CSV_PATH, GO_RULES_PATH
 
 logger = logging.getLogger(__name__)
 
@@ -92,7 +92,7 @@ class LoaderConfiguration(BaseModel):
 
 
 def materialize_view(config: LoaderConfiguration, view_name: str) -> None:
-    """Converts a view into a table."""
+    """Convert a view into a table."""
     logger.info(f"Materializing view {view_name}.")
     v_tmp = f"{view_name}__tmp"
     config.connection.sql(f"CREATE TABLE {v_tmp} AS SELECT * FROM {view_name}")
@@ -118,14 +118,14 @@ def load_ddl(config: LoaderConfiguration) -> None:
     ddls_files = [GAF_DDL_PATH, GO_RULES_PATH, ADHOC_VIEWS_PATH]
     for ddl_file in ddls_files:
         with open(ddl_file) as f:
-            ddl = f.read()
+            ddl = f.read().replace("{go_refs_csv}", GO_REFS_CSV_PATH.as_posix())
         logger.debug(f"DDL: {ddl}")
         connection.sql(ddl)
 
 
 def load_gaf(config: LoaderConfiguration) -> None:
     """
-    Load GAF data from a configuration
+    Load GAF data from a configuration.
 
     >>> config = LoaderConfiguration(db=":memory:", sources=["tests/input/test-uniprot.gaf"])
     >>> from go_db import LoaderConfiguration, load_ddl
@@ -162,7 +162,10 @@ def load_gaf_source(config: LoaderConfiguration, source: str) -> None:
 
     # Adjust the SQL query based on whether the file is gzipped
     if is_gzipped:
-        sql = f"INSERT INTO gaf_association_flat SELECT * FROM read_csv_auto('{source}', delim='\t', header=false, compression='gzip')"
+        sql = (
+            f"INSERT INTO gaf_association_flat SELECT * FROM read_csv_auto('{source}', "
+            "delim='\t', header=false, compression='gzip')"
+        )
     else:
         sql = f"INSERT INTO gaf_association_flat SELECT * FROM read_csv('{source}', delim='\t', header=false)"
 
@@ -201,9 +204,7 @@ def load_derived_tables(config: LoaderConfiguration) -> None:
 
 
 def load_all(config: LoaderConfiguration) -> None:
-    """
-    Execute all steps to load the GO database.
-    """
+    """Execute all steps to load the GO database."""
     config.check()
     bulk_load_go_db(config)
     load_ddl(config)
@@ -239,9 +240,7 @@ def validate_db_iter(config: LoaderConfiguration) -> Iterator[str]:
 
 
 def validate_db(config: LoaderConfiguration) -> None:
-    """
-    Validate the database.
-    """
+    """Validate the database."""
     for x in validate_db_iter(config):
         print(x)
 
@@ -414,7 +413,7 @@ def load_swissprot_ids(
         logger.info(f"Fetching SwissProt IDs from {url}")
 
         # Fetch the ID list from UniProt
-        with urlopen(url) as response:
+        with urlopen(url) as response:  # noqa: S310 - url is a fixed https UniProt endpoint
             content = response.read().decode("utf-8")
 
         # Ensure cache directory exists
@@ -516,7 +515,7 @@ def fetch_uniprot_xrefs(
     )
     logger.info(f"Fetching UniProt xrefs for {db_prefix} from {url}")
 
-    with urlopen(url) as response:
+    with urlopen(url) as response:  # noqa: S310 - url is a fixed https UniProt endpoint
         content = response.read().decode("utf-8")
 
     cache_dir.mkdir(parents=True, exist_ok=True)

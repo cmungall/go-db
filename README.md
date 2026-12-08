@@ -27,6 +27,11 @@ It does not register a Claude plugin, hooks, MCP servers, or plugin commands.
 ## Usage
 
 Currently you must have the repo checked out and be in the root directory.
+go-db requires Python 3.11 or later and is tested on Python 3.11 through 3.14.
+
+The `go_ref` table is loaded from `src/go_db/sql/go_refs.csv`, generated from
+[go-site `metadata/gorefs.yaml`](https://github.com/geneontology/go-site/blob/master/metadata/gorefs.yaml)
+(its first line records the source and retrieval date). Refresh it with `make gorefs`.
 
 ```
 uv sync
